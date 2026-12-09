@@ -33,7 +33,7 @@ describe("ChatBot Component (Overall Assistant for All Persons)", () => {
     const fab = screen.getByRole("button", { name: /open ai assistant/i });
     fireEvent.click(fab);
 
-    const titles = screen.getAllByText(/Voltech AI Assistant/i);
+    const titles = screen.getAllByText(/VTTS AI Assistant/i);
     expect(titles.length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Online • Overall Support/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/Ask anything/i)).toBeInTheDocument();

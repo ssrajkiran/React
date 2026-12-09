@@ -41,25 +41,16 @@ const verifyToken = (req, res, next) => {
 
 
 router.get("/employee/projects", verifyToken, (req, res) => {
-  const userId = req.user.id;
-
+  // Every project is available in the timesheet (freezed modules exist for all
+  // projects), so a newly created project shows up immediately.
   const sql = `
-    SELECT DISTINCT p.id, p.project_name
-    FROM (
-      SELECT t.project_id AS pid
-      FROM task t
-      WHERE FIND_IN_SET(?, REPLACE(t.assigned_to, ' ', ''))
-        AND t.status = 'In Progress'
-      UNION
-      SELECT ts.project_id AS pid
-      FROM timesheet ts
-      WHERE ts.created_by = ? AND ts.project_id IS NOT NULL
-    ) x
-    JOIN projects p ON p.id = x.pid
+    SELECT p.id, p.project_name, p.company_id, c.company_name
+    FROM projects p
+    LEFT JOIN companies c ON c.id = p.company_id
     ORDER BY p.project_name ASC
   `;
 
-  db.query(sql, [userId, userId], (err, projects) => {
+  db.query(sql, (err, projects) => {
     if (err) return res.status(500).json({ error: "Failed to fetch employee projects" });
     res.json(projects);
   });
@@ -368,7 +359,7 @@ router.get("/employee", verifyToken, (req, res) => {
    GET ALL USERS
 ================================ */
 router.get("/list/users", verifyToken, (req, res) => {
-  const sql = "SELECT id, name FROM users ORDER BY name ASC";
+  const sql = "SELECT id, name FROM users WHERE is_active = 1 ORDER BY name ASC";
   db.query(sql, (err, results) => {
     if (err) {
       console.error("User list error:", err);
@@ -382,7 +373,12 @@ router.get("/list/users", verifyToken, (req, res) => {
    GET ALL PROJECTS
 ================================ */
 router.get("/projects", verifyToken, (req, res) => {
-  const sql = "SELECT id, project_name FROM projects ORDER BY project_name ASC";
+  const sql = `
+    SELECT p.id, p.project_name, p.company_id, c.company_name
+    FROM projects p
+    LEFT JOIN companies c ON c.id = p.company_id
+    ORDER BY p.project_name ASC
+  `;
   db.query(sql, (err, results) => {
     if (err) {
       console.error("Project list error:", err);
@@ -669,25 +665,16 @@ router.post("/", verifyToken, (req, res) => {
 });
 
 
-// Projects assigned to a specific user (for admin modal) - only In Progress tasks
-// plus any project the user has timesheeted on (e.g. freezed virtual modules)
+// Projects for the admin timesheet modal - all projects, so a newly created
+// project is selectable straight away (freezed modules exist for every project)
 router.get("/admin/projects/:userId", verifyToken, (req, res) => {
   const sql = `
-    SELECT DISTINCT p.id, p.project_name
-    FROM (
-      SELECT t.project_id AS pid
-      FROM task t
-      WHERE FIND_IN_SET(?, REPLACE(t.assigned_to, ' ', ''))
-        AND t.status = 'In Progress'
-      UNION
-      SELECT ts.project_id AS pid
-      FROM timesheet ts
-      WHERE ts.created_by = ? AND ts.project_id IS NOT NULL
-    ) x
-    JOIN projects p ON p.id = x.pid
+    SELECT p.id, p.project_name, p.company_id, c.company_name
+    FROM projects p
+    LEFT JOIN companies c ON c.id = p.company_id
     ORDER BY p.project_name ASC
   `;
-  db.query(sql, [req.params.userId, req.params.userId], (err, rows) => {
+  db.query(sql, (err, rows) => {
     if (err) return res.status(500).json({ error: "Failed to fetch projects" });
     res.json(rows);
   });
@@ -856,7 +843,7 @@ router.get("/dashboard/summary", verifyToken, (req, res) => {
     });
 
     queries.totalEmployees = new Promise((resolve, reject) => {
-      db.query("SELECT COUNT(*) AS count FROM users WHERE role = 'employee'", (err, rows) => {
+      db.query("SELECT COUNT(*) AS count FROM users WHERE role = 'employee' AND is_active = 1", (err, rows) => {
         if (err) return reject(err);
         resolve(rows[0] || { count: 0 });
       });
@@ -1145,7 +1132,7 @@ router.get("/dashboard/timesheet", verifyToken, (req, res) => {
   // 5. All employees (admin only, for filter dropdown)
   if (isAdmin) {
     queries.employees = new Promise((resolve, reject) => {
-      db.query("SELECT id, name FROM users WHERE role = 'employee' ORDER BY name ASC", (err, rows) => {
+      db.query("SELECT id, name FROM users WHERE role = 'employee' AND is_active = 1 ORDER BY name ASC", (err, rows) => {
         if (err) return reject(err);
         resolve(rows || []);
       });
@@ -1305,12 +1292,13 @@ router.get("/detail/project/:id", verifyToken, (req, res) => {
   queries.modules = new Promise((resolve, reject) => {
     const sql = `
       SELECT t.id, t.task AS module_name, t.status AS module_status, t.assigned_to,
-             GROUP_CONCAT(DISTINCT u.name SEPARATOR ', ') AS assigned_names,
+             (SELECT GROUP_CONCAT(DISTINCT u.name ORDER BY u.name SEPARATOR ', ')
+              FROM users u
+              WHERE FIND_IN_SET(u.id, REPLACE(t.assigned_to, ' ', ''))) AS assigned_names,
              COALESCE(SUM(ts.man_hrs), 0) AS total_hours,
              COUNT(ts.id) AS entry_count
       FROM task t
       LEFT JOIN timesheet ts ON ts.task = t.id
-      LEFT JOIN users u ON FIND_IN_SET(u.id, REPLACE(t.assigned_to, ' ', ''))
       WHERE t.project_id = ?
       GROUP BY t.id, t.task, t.status, t.assigned_to
       ORDER BY t.task ASC

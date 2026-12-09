@@ -104,7 +104,7 @@ router.get("/projects", verifyToken, (req, res) => {
 // ==============================
 router.get("/users", verifyToken, (req, res) => {
   db.query(
-    `SELECT id, name FROM users ORDER BY name ASC`,
+    `SELECT id, name FROM users WHERE is_active = 1 ORDER BY name ASC`,
     (err, users) => {
       if (err) return res.status(500).json({ error: "Failed to fetch users" });
       res.json(users);

@@ -81,7 +81,7 @@ router.get("/:id", verifyToken, isAdmin, (req, res) => {
           "attendance", "attendance_report", "report",
           "task", "task_report",
           "timesheet", "ai_summary",
-          "users", "holidays", "roles", "todo", "profile"
+          "users", "holidays", "roles", "todo", "profile", "company", "projects"
         ];
         const permMap = {};
         (dbPermissions || []).forEach((p) => { permMap[p.menu_key] = p; });

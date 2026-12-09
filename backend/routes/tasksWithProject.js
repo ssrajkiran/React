@@ -1,6 +1,7 @@
 const express = require("express");
 const db = require("../config/db");
 const jwt = require("jsonwebtoken");
+const { normalizeProjectKey } = require("../utils/companyProject");
 
 const router = express.Router();
 
@@ -164,7 +165,7 @@ router.get("/", verifyToken, async (req, res) => {
 
 // GET ALL USERS
 router.get("/users", verifyToken, (req, res) => {
-  db.query("SELECT id, name, role FROM users ORDER BY name ASC", (err, results) => {
+  db.query("SELECT id, name, role FROM users WHERE is_active = 1 ORDER BY name ASC", (err, results) => {
     if (err) return res.status(500).json({ error: "Failed to fetch users" });
     res.json(results);
   });
@@ -172,7 +173,11 @@ router.get("/users", verifyToken, (req, res) => {
 
 // GET ALL PROJECTS
 router.get("/projects", verifyToken, (req, res) => {
-  db.query("SELECT id, project_name FROM projects ORDER BY project_name ASC", (err, projects) => {
+  db.query(
+    `SELECT p.id, p.project_name, p.company_id, c.company_name
+     FROM projects p LEFT JOIN companies c ON c.id = p.company_id
+     ORDER BY p.project_name ASC`,
+    (err, projects) => {
     if (err) return res.status(500).json({ error: "Failed to fetch projects" });
     res.json(projects);
   });
@@ -180,7 +185,7 @@ router.get("/projects", verifyToken, (req, res) => {
 
 // CREATE BULK TASKS
 router.post("/bulk", verifyToken, (req, res) => {
-  const { project_id, project_name, tasks } = req.body;
+  const { project_id, project_name, company_id, tasks } = req.body;
   if ((!project_id && !project_name) || !tasks || !Array.isArray(tasks) || tasks.length === 0) {
     return res.status(400).json({ error: "Project and tasks are required" });
   }
@@ -200,9 +205,25 @@ router.post("/bulk", verifyToken, (req, res) => {
   };
 
   if (!project_id && project_name) {
-    db.query("INSERT INTO projects (project_name) VALUES (?)", [project_name], (err, result) => {
-      if (err) return res.status(500).json({ error: "Failed to create project" });
-      createTasks(result.insertId);
+    const trimmedName = String(project_name).trim();
+    if (!trimmedName) return res.status(400).json({ error: "Project name is required" });
+    if (!company_id) return res.status(400).json({ error: "Please select a company for the new project" });
+    db.query("SELECT id, project_name FROM projects", (errDup, existing) => {
+      if (errDup) return res.status(500).json({ error: "Database error" });
+      const key = normalizeProjectKey(trimmedName);
+      const dup = (existing || []).find((r) => normalizeProjectKey(r.project_name) === key);
+      if (dup) {
+        return res.status(409).json({ error: `A similar project ("${dup.project_name}") already exists. Please select it from the dropdown.` });
+      }
+      db.query("INSERT INTO projects (project_name, company_id) VALUES (?, ?)", [trimmedName, company_id], (err, result) => {
+        if (err) {
+          if (err.code === "ER_DUP_ENTRY") {
+            return res.status(409).json({ error: "A project with that name already exists. Please select it from the dropdown." });
+          }
+          return res.status(500).json({ error: "Failed to create project" });
+        }
+        createTasks(result.insertId);
+      });
     });
   } else {
     createTasks(project_id);

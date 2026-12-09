@@ -189,7 +189,7 @@ export default function AdminTimesheetList() {
   const authHeader = { Authorization: `Bearer ${token}` };
 
   // ================= FETCH =================
-  useEffect(() => { loadData(); loadUsers(); }, []);
+  useEffect(() => { loadData(); loadUsers(); loadProjects(); }, []);
 
   const loadData = async () => {
     try {
@@ -213,10 +213,10 @@ export default function AdminTimesheetList() {
     } catch (err) { console.error(err); }
   };
 
-  // Load projects assigned to selected user
-  const loadProjects = async (userId) => {
+  // Load all projects (common for user and admin)
+  const loadProjects = async () => {
     try {
-      const res = await api.get(`/timesheet/admin/projects/${userId}`, { headers: authHeader });
+      const res = await api.get("/timesheet/projects", { headers: authHeader });
       setProjects(Array.isArray(res.data) ? res.data : []);
     } catch (err) { console.error(err); setProjects([]); }
   };
@@ -294,12 +294,11 @@ export default function AdminTimesheetList() {
       ? Number(prefillTaskIdFromUrl)
       : (prefillTaskIdFromUrl || "");
     setForm({ user: uid, date: "", entry_type: "project", project: pid, task: tid, start_time: "", end_time: "", work_description: "" });
-    setProjects([]); setTasks([]);
+    setTasks([]);
     setLeaveDates({});
     setUserDayHrs(0); setFormError("");
     setShowModal(true);
     if (uid) {
-      loadProjects(uid);
       loadLeaveDates(uid);
       if (pid) loadTasks(pid, uid);
     }
@@ -316,10 +315,14 @@ export default function AdminTimesheetList() {
     setFormError("");
 
     if (name === "user") {
-      setForm((prev) => ({ ...prev, user: value, project: "", task: "" }));
-      setProjects([]); setTasks([]);
-      if (value) { loadProjects(value); loadLeaveDates(value); }
-      else setLeaveDates({});
+      setForm((prev) => ({ ...prev, user: value, task: "" }));
+      setTasks([]);
+      if (value) {
+        loadLeaveDates(value);
+        if (form.project) loadTasks(form.project, value);
+      } else {
+        setLeaveDates({});
+      }
       recomputeHours(value, form.date, data);
 
     } else if (name === "date") {
@@ -356,7 +359,6 @@ export default function AdminTimesheetList() {
       work_description: row.work_description || "",
     });
     if (uid) {
-      loadProjects(uid);
       loadLeaveDates(uid);
       if (pid) loadTasks(pid, uid);
     }
@@ -871,10 +873,14 @@ export default function AdminTimesheetList() {
                     <SharedSelect
                       value={form.user}
                       onChange={(val) => {
-                        setForm((prev) => ({ ...prev, user: val, project: "", task: "" }));
-                        setProjects([]); setTasks([]);
-                        if (val) { loadProjects(val); loadLeaveDates(val); }
-                        else setLeaveDates({});
+                        setForm((prev) => ({ ...prev, user: val, task: "" }));
+                        setTasks([]);
+                        if (val) {
+                          loadLeaveDates(val);
+                          if (form.project) loadTasks(form.project, val);
+                        } else {
+                          setLeaveDates({});
+                        }
                         recomputeHours(val, form.date, data);
                       }}
                       options={users.map((u) => ({ value: u.id, label: u.name }))}
@@ -952,11 +958,9 @@ export default function AdminTimesheetList() {
                           setTasks([]);
                           if (val && form.user) loadTasks(val, form.user);
                         }}
-                        options={projects.map((p) => ({ value: p.id, label: p.project_name }))}
+                        options={projects.map((p) => ({ value: p.id, label: p.company_name ? `${p.project_name} — ${p.company_name}` : p.project_name }))}
                         placeholder="— Select Project —"
-                        isDisabled={!form.user}
                       />
-                      {!form.user && <p className="ts-field-hint">Select a user first to load their projects.</p>}
                     </div>
                   )}
 
@@ -969,9 +973,13 @@ export default function AdminTimesheetList() {
                         onChange={(val) => setForm({ ...form, task: val })}
                         options={buildModuleOptions(tasks)}
                         placeholder="— Select Module —"
-                        isDisabled={!form.project}
+                        isDisabled={!form.project || !form.user}
                       />
-                      {form.user && !form.project && <p className="ts-field-hint">Select a project first to load modules.</p>}
+                      {(!form.project || !form.user) && (
+                        <p className="ts-field-hint">
+                          {!form.project ? "Select a project first to load modules." : "Select a user to load their assigned modules."}
+                        </p>
+                      )}
                     </div>
                   )}
 

@@ -84,7 +84,7 @@ export default function AppLayout({ children }) {
         />
         <main className="page-content">{children}</main>
         <footer className="app-footer">
-          <span>&copy; {new Date().getFullYear()} Voltech. All rights reserved.</span>
+          <span>&copy; {new Date().getFullYear()} VTTS. All rights reserved.</span>
           <div className="footer-meta">
             <span>Developed by Software Development</span>
           </div>

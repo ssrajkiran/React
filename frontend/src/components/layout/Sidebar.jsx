@@ -1,6 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
-import Logo from "../Logo";
 import api from "../../api";
 
 export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse }) {
@@ -10,7 +9,7 @@ export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse
   const [userName, setUserName]       = useState("User");
   const [userInitials, setUserInitials] = useState("U");
   const [openAttendance, setOpenAttendance] = useState(false);
-  const [openTask, setOpenTask]             = useState(false);
+  const [openProject, setOpenProject]       = useState(false);
   const [openTimesheet, setOpenTimesheet]   = useState(false);
   const [openSetup, setOpenSetup]           = useState(false);
 
@@ -72,8 +71,10 @@ export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse
         pathname.includes("report/attendance") ||
         pathname === "/employee/report"
     );
-    setOpenTask(
-      pathname.includes("/tasks") || pathname.includes("/tasks/report")
+    setOpenProject(
+      pathname.startsWith("/projects") ||
+        pathname.includes("/tasks") ||
+        pathname.includes("/tasks/report")
     );
     setOpenTimesheet(
       pathname.includes("/timesheet") ||
@@ -81,7 +82,7 @@ export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse
         pathname.includes("/admin/ai-summary")
     );
     setOpenSetup(
-      pathname.includes("/userslist") || pathname.includes("/holidays") || pathname.includes("/admin/roles")
+      pathname.includes("/userslist") || pathname.includes("/admin/users") || pathname.includes("/setup/companies") || pathname.includes("/holidays") || pathname.includes("/admin/roles")
     );
   }, [pathname]);
 
@@ -128,13 +129,14 @@ export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse
       <div className="sidebar-top-group">
         {/* Brand */}
         <div className="sidebar-brand">
-          <div className="sidebar-logo-circle" title="Voltech Core">
-            <Logo size={24} />
-          </div>
-          {!isCollapsed && (
+          {!isCollapsed ? (
             <div className="sidebar-brand-text">
-              Voltech
+              VTTS
               <span>Attendance &amp; Timesheet</span>
+            </div>
+          ) : (
+            <div className="sidebar-brand-text" title="VTTS" style={{ fontSize: 13, fontWeight: 800 }}>
+              VTTS
             </div>
           )}
           <button
@@ -245,42 +247,53 @@ export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse
             </>
           )}
 
-          {/* Module */}
-          {can("task") && (
+          {/* Projects & Modules (single menu, Project List -> Module List -> Report) */}
+          {(can("projects") || can("task") || can("task_report")) && (
             <>
               <div
-                className={`menu-item ${openTask ? "open" : ""}`}
-                title="Modules"
-                onClick={() => handleSubmenuToggle(setOpenTask, openTask)}
+                className={`menu-item ${openProject ? "open" : ""}`}
+                title="Projects"
+                onClick={() => handleSubmenuToggle(setOpenProject, openProject)}
               >
-                <i className="bi bi-list-task menu-icon"></i>
+                <i className="bi bi-folder2-open menu-icon"></i>
                 {!isCollapsed && (
                   <>
-                    <span>Modules</span>
+                    <span>Projects</span>
                     <i
                       className="bi bi-chevron-right ms-auto"
                       style={{
                         fontSize: 11,
                         transition: "transform 0.2s",
-                        transform: openTask ? "rotate(90deg)" : "rotate(0deg)",
+                        transform: openProject ? "rotate(90deg)" : "rotate(0deg)",
                       }}
                     ></i>
                   </>
                 )}
               </div>
               {!isCollapsed && (
-                <div className={`submenu ${openTask ? "open" : ""}`}>
-                  <Link
-                    to="/tasks"
-                    className={`submenu-item ${
-                      isActive("/tasks", true) && !isActive("/tasks/report")
-                        ? "active"
-                        : ""
-                    }`}
-                    onClick={handleNavClick}
-                  >
-                    Module List
-                  </Link>
+                <div className={`submenu ${openProject ? "open" : ""}`}>
+                  {can("projects") && (
+                    <Link
+                      to="/projects"
+                      className={`submenu-item ${isActive("/projects", true) ? "active" : ""}`}
+                      onClick={handleNavClick}
+                    >
+                      Project List
+                    </Link>
+                  )}
+                  {can("task") && (
+                    <Link
+                      to="/tasks"
+                      className={`submenu-item ${
+                        isActive("/tasks", true) && !isActive("/tasks/report")
+                          ? "active"
+                          : ""
+                      }`}
+                      onClick={handleNavClick}
+                    >
+                      Module List
+                    </Link>
+                  )}
                   {can("task_report") && (
                     <Link
                       to="/tasks/report"
@@ -387,7 +400,7 @@ export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse
         </div>
 
         {/* Admin Setup */}
-        {(can("users") || can("holidays") || can("roles")) && (
+        {(can("users") || can("company") || can("holidays") || can("roles")) && (
           <div className="sidebar-section" style={{ marginTop: 6 }}>
             {!isCollapsed ? (
               <div className="sidebar-section-label">Admin</div>
@@ -423,6 +436,15 @@ export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse
                     onClick={handleNavClick}
                   >
                     Users
+                  </Link>
+                )}
+                {can("company") && (
+                  <Link
+                    to="/setup/companies"
+                    className={`submenu-item ${isActive("/setup/companies", true) ? "active" : ""}`}
+                    onClick={handleNavClick}
+                  >
+                    Company
                   </Link>
                 )}
                 {can("holidays") && (

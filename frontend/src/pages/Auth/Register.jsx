@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import api from "../../api";
 import { Link, useNavigate } from "react-router-dom";
 import SharedSelect from "../../components/SharedSelect";
-import Logo from "../../components/Logo";
 
 const STYLE_ID = "register-corporate-styles";
 const injectStyles = () => {
@@ -20,13 +19,13 @@ const injectStyles = () => {
       height: 100vh;
       overflow: hidden;
       font-family: 'Poppins', sans-serif;
-      background: var(--bg);
+      background: #F4F6F9;
     }
 
     /* ── Left panel ── */
     .reg-left {
       flex: 0 0 48%;
-      background: linear-gradient(155deg, #0F0E2A 0%, #1A1660 48%, #3D35C2 100%);
+      background: linear-gradient(160deg, #042F2E 0%, #0F766E 45%, #0D9488 100%);
       display: flex;
       flex-direction: column;
       padding: clamp(32px, 5vw, 64px) clamp(28px, 5vw, 56px);
@@ -44,19 +43,19 @@ const injectStyles = () => {
 
     .reg-blob1 {
       position: absolute; width: 400px; height: 400px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(99,82,255,0.18) 0%, transparent 65%);
+      background: radial-gradient(circle, rgba(45,212,191,0.18) 0%, transparent 65%);
       top: -120px; right: -100px; pointer-events: none;
       animation: reg-float 8s ease-in-out infinite;
     }
     .reg-blob2 {
       position: absolute; width: 280px; height: 280px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(45,212,191,0.1) 0%, transparent 65%);
+      background: radial-gradient(circle, rgba(20,184,166,0.14) 0%, transparent 65%);
       bottom: -30px; left: -60px; pointer-events: none;
       animation: reg-float 10s ease-in-out infinite reverse;
     }
     .reg-blob3 {
       position: absolute; width: 180px; height: 180px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(168,85,247,0.1) 0%, transparent 65%);
+      background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 65%);
       top: 45%; left: 25%; pointer-events: none;
       animation: reg-float 12s ease-in-out infinite;
     }
@@ -236,18 +235,18 @@ const injectStyles = () => {
     .reg-submit-btn {
       width: 100%;
       padding: clamp(13px, 1.4vw, 14px) 24px;
-      background: linear-gradient(135deg, #115E59 0%, #0D9488 100%);
+      background: linear-gradient(135deg, #0F766E 0%, #0D9488 100%);
       color: #fff; border: none; border-radius: 10px;
-      font-size: 16px; font-weight: 600;
+      font-size: 15px; font-weight: 600;
       cursor: pointer;
       display: flex; align-items: center; justify-content: center;
       margin-top: 4px; font-family: 'Poppins', sans-serif;
       transition: all 0.2s ease;
-      box-shadow: 0 4px 16px rgba(55,48,163,0.3);
+      box-shadow: 0 4px 14px rgba(13,148,136,0.28);
     }
     .reg-submit-btn:hover:not(:disabled) {
       transform: translateY(-1px);
-      box-shadow: 0 6px 24px rgba(55,48,163,0.38);
+      box-shadow: 0 8px 22px rgba(13,148,136,0.36);
     }
     .reg-submit-btn:active:not(:disabled) { transform: translateY(0); }
     .reg-submit-btn:disabled { opacity: 0.7; cursor: not-allowed; }
@@ -342,10 +341,9 @@ export default function Register() {
 
         <div className="reg-left-content">
           <div className="reg-brand">
-            <Logo size={38} />
             <div>
-              <span className="reg-brand-name">Voltech</span>
-              <span className="reg-brand-tag">Attendance Platform</span>
+              <span className="reg-brand-name">VTTS</span>
+              <span className="reg-brand-tag">Attendance &amp; Timesheet</span>
             </div>
           </div>
 
@@ -384,8 +382,8 @@ export default function Register() {
         <div className="reg-form-card">
 
           <div className="reg-form-header">
-            <div className="reg-form-logo">
-              <Logo size={28} />
+            <div className="reg-form-logo" style={{ width: "auto", padding: "6px 14px", fontWeight: 800, fontSize: 15, letterSpacing: "0.08em", color: "#0F766E", background: "#F0FDFA", borderRadius: 8 }}>
+              VTTS
             </div>
             <h3 className="reg-form-title">Create Account</h3>
             <p className="reg-form-subtitle">Fill in your details to register.</p>
@@ -475,7 +473,7 @@ export default function Register() {
         </div>
 
         <p className="reg-right-footer">
-          &copy; {new Date().getFullYear()} Voltech. All rights reserved.
+          &copy; {new Date().getFullYear()} VTTS. All rights reserved.
         </p>
       </div>
     </div>

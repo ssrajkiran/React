@@ -16,18 +16,18 @@ const css = `
     max-height: 100vh;
     overflow: hidden;
     font-family: 'Poppins', sans-serif;
-    background: var(--bg);
+    background: #F4F6F9;
   }
 
   /* ═══ LEFT PANEL ═══ */
   .vt-left {
-    flex: 0 0 52%;
-    background: linear-gradient(160deg, #0C0B2E 0%, #161452 40%, #2D28A0 100%);
+    flex: 0 0 50%;
+    background: linear-gradient(160deg, #042F2E 0%, #0F766E 45%, #0D9488 100%);
     display: flex;
     flex-direction: column;
-    padding: 40px 60px;
+    padding: 40px 56px;
     position: relative;
-    overflow: visible;
+    overflow: hidden;
   }
 
   .vt-left::before {
@@ -42,9 +42,9 @@ const css = `
     position: absolute; border-radius: 50%; pointer-events: none;
     filter: blur(60px);
   }
-  .vt-orb-1 { width: 300px; height: 300px; background: rgba(45,212,191,0.2); top: -80px; right: -60px; animation: vt-pulse 7s ease-in-out infinite; }
-  .vt-orb-2 { width: 220px; height: 220px; background: rgba(20,184,166,0.12); bottom: 10%; left: -50px; animation: vt-pulse 9s ease-in-out infinite reverse; }
-  .vt-orb-3 { width: 160px; height: 160px; background: rgba(168,85,247,0.1); top: 45%; right: 20%; animation: vt-pulse 11s ease-in-out infinite; }
+  .vt-orb-1 { width: 300px; height: 300px; background: rgba(45,212,191,0.18); top: -80px; right: -60px; animation: vt-pulse 7s ease-in-out infinite; }
+  .vt-orb-2 { width: 220px; height: 220px; background: rgba(20,184,166,0.14); bottom: 10%; left: -50px; animation: vt-pulse 9s ease-in-out infinite reverse; }
+  .vt-orb-3 { width: 160px; height: 160px; background: rgba(255,255,255,0.06); top: 45%; right: 20%; animation: vt-pulse 11s ease-in-out infinite; }
 
   @keyframes vt-pulse {
     0%, 100% { opacity: 0.6; transform: scale(1); }
@@ -61,7 +61,7 @@ const css = `
     margin-bottom: 40px;
   }
   .vt-brand-name {
-    font-size: 16px; font-weight: 700; color: #fff;
+    font-size: 30px; font-weight: 800; color: #fff;
   }
   .vt-brand-tag {
     display: block;
@@ -157,7 +157,7 @@ const css = `
     position: absolute;
     width: 10px; height: 10px; border-radius: 50%;
     background: #2DD4BF;
-    box-shadow: 0 0 16px rgba(129,140,248,0.6);
+    box-shadow: 0 0 14px rgba(45,212,191,0.65);
     z-index: 2;
   }
 
@@ -207,7 +207,7 @@ const css = `
     align-items: center; justify-content: center;
     padding: 40px 48px;
     position: relative;
-    background: var(--bg-card);
+    background: #FFFFFF;
   }
 
   .vt-login-wrap {
@@ -220,16 +220,16 @@ const css = `
   }
   .vt-login-logo-img {
     display: block;
-    margin: 0 auto 20px;
-    width: 180px; height: 56px;
+    margin: 0 auto 15px;
+    width: 180px; height: 45px;
     object-fit: contain;
   }
   .vt-login-title {
     font-size: 24px; font-weight: 700;
-    color: var(--t-base); margin: 0 0 8px; line-height: 1.2;
+    color: #1E293B; margin: 0 0 8px; line-height: 1.2;
   }
   .vt-login-sub {
-    font-size: 14px; color: var(--t-muted); margin: 0; font-weight: 400;
+    font-size: 14px; color: #64748B; margin: 0; font-weight: 400;
   }
 
   .vt-form {
@@ -238,40 +238,40 @@ const css = `
   }
   .vt-field { display: flex; flex-direction: column; gap: 7px; }
   .vt-lrow { display: flex; justify-content: space-between; align-items: center; }
-  .vt-label { font-size: 14px; font-weight: 600; color: var(--t-base); }
+  .vt-label { font-size: 14px; font-weight: 600; color: #1E293B; }
   .vt-forgot {
     font-size: 12px; color: #0F766E; font-weight: 600;
     cursor: pointer; transition: color 0.15s;
   }
-  .vt-forgot:hover { color: var(--primary-dark); text-decoration: underline; }
+  .vt-forgot:hover { color: #0D9488; text-decoration: underline; }
 
   .vt-iw {
     display: flex; align-items: center;
-    border: 1.5px solid var(--border);
+    border: 1.5px solid #E2E8F0;
     border-radius: 10px;
-    background: var(--bg-muted);
+    background: #F8FAFC;
     transition: all 0.2s ease;
     position: relative;
   }
   .vt-iw:focus-within {
     border-color: #0F766E;
-    box-shadow: 0 0 0 3px rgba(13,148,136,0.08);
-    background: var(--bg-card);
+    box-shadow: 0 0 0 3px rgba(13,148,136,0.1);
+    background: #FFFFFF;
   }
   .vt-iw .vt-icon {
-    font-size: 15px; color: var(--t-muted);
+    font-size: 15px; color: #64748B;
     padding: 0 14px; flex-shrink: 0;
     transition: color 0.2s;
   }
   .vt-iw:focus-within .vt-icon { color: #0F766E; }
   .vt-iw input {
     flex: 1; border: none; outline: none;
-    font-size: 14px; font-weight: 500; color: var(--t-base);
+    font-size: 14px; font-weight: 500; color: #1E293B;
     background: transparent;
     padding: 14px 14px 14px 0;
     font-family: 'Poppins', sans-serif; width: 100%;
   }
-  .vt-iw input::placeholder { color: var(--t-light); font-weight: 400; }
+  .vt-iw input::placeholder { color: #94A3B8; font-weight: 400; }
 
   .vt-eye {
     position: absolute; right: 12px;
@@ -285,19 +285,19 @@ const css = `
   .vt-btn {
     width: 100%;
     padding: 14px 24px;
-    background: linear-gradient(135deg, #115E59 0%, #0D9488 100%);
+    background: linear-gradient(135deg, #0F766E 0%, #0D9488 100%);
     color: #fff; border: none; border-radius: 10px;
-    font-size: 16px; font-weight: 600;
+    font-size: 15px; font-weight: 600;
     display: flex; align-items: center; justify-content: center; gap: 10px;
     font-family: 'Poppins', sans-serif;
-    box-shadow: 0 4px 16px rgba(55,48,163,0.3);
+    box-shadow: 0 4px 14px rgba(13,148,136,0.28);
     transition: all 0.2s ease;
     margin-top: 4px;
     cursor: pointer;
   }
   .vt-btn:hover:not(:disabled) {
     transform: translateY(-1px);
-    box-shadow: 0 6px 24px rgba(55,48,163,0.38);
+    box-shadow: 0 8px 22px rgba(13,148,136,0.36);
   }
   .vt-btn:active:not(:disabled) { transform: translateY(0); }
   .vt-btn:disabled { opacity: 0.7; cursor: not-allowed; }
@@ -495,8 +495,8 @@ export default function Login() {
             <div className="vt-brand">
               {/* <Logo size={38} /> */}
               <div>
-                <span className="vt-brand-name">Voltech</span>
-                <span className="vt-brand-tag">Attendance Platform</span>
+                <span className="vt-brand-name">VTTS</span>
+                <span className="vt-brand-tag">Attendance &amp; Timesheet</span>
               </div>
             </div>
 
@@ -566,9 +566,9 @@ export default function Login() {
         <div className="vt-right">
           <div className="vt-login-wrap">
             <div className="vt-login-head">
-              <img src="/logo2.png" alt="Voltech Logo" className="vt-login-logo-img" />
+              <img src="/logo2.png" alt="VTTS Logo" className="vt-login-logo-img" />
               <h3 className="vt-login-title">Welcome back</h3>
-              <p className="vt-login-sub">Sign in to your account to continue.</p>
+              <p className="vt-login-sub">Sign in to your corporate workspace</p>
             </div>
 
             <form onSubmit={login} className="vt-form">
@@ -641,20 +641,20 @@ export default function Login() {
               onClick={openIntercomModal}
               style={{
                 width: "100%", marginTop: 16, padding: "12px 20px",
-                background: "var(--bg-card)", border: "1.5px solid var(--border)", borderRadius: 10,
+                background: "#FFFFFF", border: "1.5px solid #E2E8F0", borderRadius: 10,
                 fontSize: 14, fontWeight: 600, color: "#0F766E", cursor: "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                 fontFamily: "'Poppins', sans-serif", transition: "all 0.2s",
               }}
               onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#0F766E"; e.currentTarget.style.background = "#F0FDFA"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--border)"; e.currentTarget.style.background = "var(--bg-card)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#E2E8F0"; e.currentTarget.style.background = "#FFFFFF"; }}
             >
               <i className="bi bi-telephone" /> Intercom Directory
             </button>
           </div>
 
           <p className="vt-foot">
-            &copy; {new Date().getFullYear()} Voltech. All rights reserved.
+            &copy; {new Date().getFullYear()} VTTS. All rights reserved.
           </p>
         </div>
 

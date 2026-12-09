@@ -201,7 +201,7 @@ router.post("/message", verifyToken, async (req, res) => {
     // 6. ADMIN-SPECIFIC QUERIES (Pending requests, adding users, roles)
     if (role === "admin" && /pending|admin|add user|create user|role|permission list|approval/i.test(text)) {
       const pendingLeaves = await queryDb("SELECT COUNT(*) as count FROM leaves WHERE status = 'Pending'");
-      const totalUsers = await queryDb("SELECT COUNT(*) as count FROM users");
+      const totalUsers = await queryDb("SELECT COUNT(*) as count FROM users WHERE is_active = 1");
       const todayTeamHours = await queryDb("SELECT SUM(man_hrs) as total FROM timesheet WHERE date = CURDATE()");
 
       const pCount = pendingLeaves?.[0]?.count ?? 0;

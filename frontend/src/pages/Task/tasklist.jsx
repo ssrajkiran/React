@@ -34,6 +34,8 @@ export default function TaskList() {
   const [editFormData, setEditFormData] = useState({ task: "", assigned_to: [], project_id: null, status: "In Progress" });
   const [createFormData, setCreateFormData] = useState({ project_id: null, newProjectName: "", tasks: [{ task: "", assigned_to: [] }] });
   const [isAddingProject, setIsAddingProject] = useState(false);
+  const [companies, setCompanies] = useState([]);
+  const [newProjectCompany, setNewProjectCompany] = useState("");
   const [sortField, setSortField] = useState("created_at");
   const [sortOrder, setSortOrder] = useState("desc");
   const [page, setPage] = useState(1);
@@ -77,6 +79,7 @@ export default function TaskList() {
 
   const fetchProjects = async () => {
     try { const res = await api.get("/tasks-project/projects"); setProjects(res.data || []); } catch (e) {}
+    try { const res = await api.get("/companies"); setCompanies(res.data || []); } catch (e) {}
   };
 
   // ================= OPTIONS =================
@@ -162,9 +165,18 @@ export default function TaskList() {
   };
 
   const handleCreateSave = async () => {
+    if (isAddingProject && !createFormData.newProjectName.trim()) {
+      alert("Please enter a project name.");
+      return;
+    }
+    if (isAddingProject && !newProjectCompany) {
+      alert("Please select a company for the new project.");
+      return;
+    }
     try {
       await api.post("/tasks-project/bulk", {
         project_name: isAddingProject ? createFormData.newProjectName : undefined,
+        company_id: isAddingProject ? newProjectCompany : undefined,
         project_id: !isAddingProject ? createFormData.project_id : undefined,
         tasks: createFormData.tasks.map((t) => ({
           task: t.task,
@@ -177,7 +189,9 @@ export default function TaskList() {
       setShowCreateModal(false);
       setCreateFormData({ project_id: null, newProjectName: "", tasks: [{ task: "", assigned_to: [] }] });
       setIsAddingProject(false);
-    } catch (err) { alert("Failed to create modules."); }
+      setNewProjectCompany("");
+      await fetchProjects();
+    } catch (err) { alert(err?.response?.data?.error || "Failed to create modules."); }
   };
 
   // ================= DELETE =================
@@ -591,7 +605,7 @@ export default function TaskList() {
                         <SharedSelect
                           value={createFormData.project_id || ""}
                           onChange={(val) => setCreateFormData({ ...createFormData, project_id: parseInt(val) })}
-                          options={projects.map((p) => ({ value: p.id, label: p.project_name }))}
+                          options={projects.map((p) => ({ value: p.id, label: p.company_name ? `${p.project_name} — ${p.company_name}` : p.project_name }))}
                           placeholder="— Select Project —"
                           isDisabled={isAddingProject}
                         />
@@ -605,6 +619,16 @@ export default function TaskList() {
                         {isAddingProject ? <i className="bi bi-x" /> : <i className="bi bi-plus" />}
                       </button>
                     </div>
+                    {isAddingProject && (
+                      <div style={{ marginTop: 8 }}>
+                        <SharedSelect
+                          value={newProjectCompany}
+                          onChange={(val) => setNewProjectCompany(val)}
+                          options={companies.map((c) => ({ value: c.id, label: c.company_name }))}
+                          placeholder="— Select Company for new project —"
+                        />
+                      </div>
+                    )}
                     {isAddingProject && (
                       <input
                         className="ul-input"

@@ -1249,8 +1249,10 @@ const styles = `
   .ar-status-rejected { background:var(--danger-soft); color:var(--danger); border:1px solid color-mix(in srgb, var(--danger) 30%, transparent); }
   .ar-status-rejected .ar-status-dot { background:var(--danger); box-shadow:0 0 6px var(--danger); }
 
-  .ar-modal-close-btn { width:32px; height:32px; border-radius:50%; background:var(--bg-card); border:1px solid var(--border); color:var(--t-muted); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:13px; transition:all 0.15s; margin-left:auto; }
-  .ar-modal-close-btn:hover { background:var(--danger-soft); color:var(--danger); border-color:var(--danger); transform:rotate(90deg); }
+  .ar-modal-close-btn { width:32px; height:32px; border-radius:50%; background:var(--bg-card); border:1px solid var(--border); color:var(--t-muted); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:13px; transition:all 0.2s cubic-bezier(0.22, 1, 0.36, 1); margin-left:auto; }
+  .ar-modal-close-btn:hover { background:var(--danger-soft); color:var(--danger); border-color:var(--danger); transform:scale(1.06); }
+  .ar-modal-close-btn i { transition:transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+  .ar-modal-close-btn:hover i { transform:rotate(90deg); }
 
   .ar-modal-hero-user { display:flex; align-items:center; gap:14px; }
   .ar-modal-user-info { display:flex; flex-direction:column; gap:2px; min-width:0; }

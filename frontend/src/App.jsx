@@ -29,6 +29,12 @@ import Roles from "./pages/Roles/Roles.jsx";
 import DynamicPage from "./pages/Dynamic/DynamicPage.jsx";
 import IntercomList from "./pages/Intercom/IntercomList.jsx";
 import Settings from "./pages/Settings/Settings.jsx";
+import CompanyList from "./pages/Company/CompanyList.jsx";
+import ProjectList from "./pages/Project/ProjectList.jsx";
+import ProjectDetailPage from "./pages/Detail/ProjectDetailPage.jsx";
+import ModuleDetailPage from "./pages/Detail/ModuleDetailPage.jsx";
+import UserDetailPage from "./pages/Detail/UserDetailPage.jsx";
+import TimesheetDetailPage from "./pages/Detail/TimesheetDetailPage.jsx";
 
 
 export default function App() {
@@ -81,6 +87,12 @@ export default function App() {
           <Route path="/employee/intercom" element={<IntercomList />} />
           <Route path="/admin/intercom" element={<IntercomList />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/setup/companies" element={<CompanyList />} />
+          <Route path="/projects" element={<ProjectList />} />
+          <Route path="/admin/projects/:id" element={<ProjectDetailPage />} />
+          <Route path="/admin/modules/:id" element={<ModuleDetailPage />} />
+          <Route path="/admin/users/:id" element={<UserDetailPage />} />
+          <Route path="/admin/timesheet/:id" element={<TimesheetDetailPage />} />
         </Route>
       </Routes>
     </>

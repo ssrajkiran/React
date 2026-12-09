@@ -31,7 +31,7 @@ function getPageTitle(pathname) {
   const match = Object.keys(PAGE_TITLES)
     .sort((a, b) => b.length - a.length)
     .find((key) => pathname.startsWith(key));
-  return match ? PAGE_TITLES[match] : "Voltech";
+  return match ? PAGE_TITLES[match] : "VTTS";
 }
 
 const AVATAR_COLORS = [

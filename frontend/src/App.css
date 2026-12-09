@@ -4,7 +4,7 @@
 :root[data-theme="light"], :root {
   color-scheme: light;
   --bg-body: #FFFFFF;
-  --bg: #F8FAFC;
+  --bg: #F4F6F9;
   --bg-card: #FFFFFF;
   --bg-sidebar: var(--sidebar-grad, linear-gradient(160deg, #042F2E 0%, #0F766E 40%, #0D9488 100%));
   --bg-hover: #F1F5F9;
@@ -13,7 +13,7 @@
   --t-muted: #64748B;
   --t-light: #94A3B8;
   --t-inverse: #FFFFFF;
-  --border: #E8ECF1;
+  --border: #E2E8F0;
   --border-soft: #F1F5F9;
   --primary: #0D9488;
   --primary-light: #14B8A6;
@@ -2291,8 +2291,7 @@ p { font-family: var(--font); line-height: 1.65; color: var(--t-muted); }
 .db-tab, .td-tab, .md-action-row, .st-reset,
 .tr-expand-toggle, .td-filter-clear, .tr-empty-reset, .hcp-clear,
 .bday-cta, .cfg-field-remove, .notif-mark-all, .cu-pw-toggle,
-.cd-close, .tl-del, .st-preview-ghost, .rp-acc-toggle, .sr-acc-toggle,
-[class*="-modal-close"], [class*="-toast-close"], .notif-close,
+.tl-del, .st-preview-ghost, .rp-acc-toggle, .sr-acc-toggle,
 [class*="-search-clear"],
 [class*="-action-edit"], [class*="-action-delete"], [class*="-action-view"] {
   position: relative;
@@ -2320,12 +2319,8 @@ p { font-family: var(--font); line-height: 1.65; color: var(--t-muted); }
 .cfg-field-remove::after,
 .notif-mark-all::after,
 .cu-pw-toggle::after,
-.cd-close::after,
 .tl-del::after,
 .st-preview-ghost::after,
-[class*="-modal-close"]::after,
-[class*="-toast-close"]::after,
-.notif-close::after,
 [class*="-search-clear"]::after,
 [class*="-action-edit"]::after,
 [class*="-action-delete"]::after,
@@ -2360,12 +2355,8 @@ p { font-family: var(--font); line-height: 1.65; color: var(--t-muted); }
 .cfg-field-remove:hover::after,
 .notif-mark-all:hover::after,
 .cu-pw-toggle:hover::after,
-.cd-close:hover::after,
 .tl-del:hover::after,
 .st-preview-ghost:hover::after,
-[class*="-modal-close"]:hover::after,
-[class*="-toast-close"]:hover::after,
-.notif-close:hover::after,
 [class*="-search-clear"]:hover::after,
 [class*="-action-edit"]:hover::after,
 [class*="-action-delete"]:hover::after,
@@ -2845,9 +2836,37 @@ p { font-family: var(--font); line-height: 1.65; color: var(--t-muted); }
   border-radius: var(--radius); background: transparent;
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; color: var(--t-muted); font-size: 13px;
-  transition: all 0.15s; flex-shrink: 0;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.2s ease,
+              color 0.2s ease,
+              transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
 }
-.ul-modal-close:hover { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+.ul-modal-close:hover,
+.modal-close:hover,
+[class*="-modal-close"]:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+  transform: scale(1.06);
+}
+.ul-modal-close:active,
+.modal-close:active,
+[class*="-modal-close"]:active {
+  transform: scale(0.92);
+}
+.ul-modal-close i,
+.modal-close i,
+[class*="-modal-close"] i,
+.sidebar-close-btn i {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ul-modal-close:hover i,
+.modal-close:hover i,
+[class*="-modal-close"]:hover i,
+.sidebar-close-btn:hover i {
+  transform: rotate(90deg);
+}
 
 /* Toast close buttons (sr-/cfg-/dy-/ic-/ts-/et- toast-close) — all modules */
 [class$="-toast-close"] { transition: opacity 0.15s ease; }

@@ -218,7 +218,7 @@ export default function MainDashboard() {
               <button className="bday-cta" onClick={() => setShowBdayModal(false)}>
                 Cheers! <i className="bi bi-arrow-right" />
               </button>
-              <div className="bday-meta">From your team at Voltech</div>
+              <div className="bday-meta">From your team at VTTS</div>
             </div>
           </div>
         </div>

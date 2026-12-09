@@ -867,7 +867,7 @@ export default function EmployeeTimesheetList() {
                           if (val) loadTasks(val);
                           else setTasks([]);
                         }}
-                        options={projects.map((p) => ({ value: p.id, label: p.project_name }))}
+                        options={projects.map((p) => ({ value: p.id, label: p.company_name ? `${p.project_name} — ${p.company_name}` : p.project_name }))}
                         placeholder="— Select Project —"
                       />
                     </div>

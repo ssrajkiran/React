@@ -2,7 +2,7 @@ export default function Logo({ size = 34, className = "" }) {
   return (
     <img
       src="/logo.png"
-      alt="Voltech Logo"
+      alt="VTTS Logo"
       width={size}
       height={size}
       className={className}

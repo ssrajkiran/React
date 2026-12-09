@@ -31,7 +31,7 @@ async function ensureBirthdayNotifications() {
       // Runs every year on the user's birth month and day (including leap day on Feb 28 on non-leap years)
       const [birthdays] = await db.promise().query(
         `SELECT id, name FROM users
-         WHERE dob IS NOT NULL AND (
+         WHERE is_active = 1 AND dob IS NOT NULL AND (
            (MONTH(dob) = MONTH(CURDATE()) AND DAY(dob) = DAY(CURDATE()))
            OR (
              MONTH(dob) = 2 AND DAY(dob) = 29
@@ -55,7 +55,7 @@ async function ensureBirthdayNotifications() {
       });
       if (!pending.length) return;
 
-      const [allUsers] = await db.promise().query("SELECT id FROM users");
+      const [allUsers] = await db.promise().query("SELECT id FROM users WHERE is_active = 1");
       if (!allUsers.length) return;
 
       for (const person of pending) {

@@ -73,8 +73,8 @@ router.get("/", verifyToken, async (req, res) => {
   try {
     // 1️⃣ Users (optionally a single person)
     const [users] = userId
-      ? await db.promise().query(`SELECT id, name FROM users WHERE id = ? ORDER BY name`, [userId])
-      : await db.promise().query(`SELECT id, name FROM users ORDER BY name`);
+      ? await db.promise().query(`SELECT id, name FROM users WHERE id = ? AND is_active = 1 ORDER BY name`, [userId])
+      : await db.promise().query(`SELECT id, name FROM users WHERE is_active = 1 ORDER BY name`);
 
     // 2️⃣ Approved leaves for the month
     const [leaves] = await db.promise().query(
@@ -262,7 +262,7 @@ router.get("/", verifyToken, async (req, res) => {
 router.get("/people", verifyToken, async (req, res) => {
   try {
     const [users] = await db.promise().query(
-      `SELECT id, name FROM users ORDER BY name ASC`
+      `SELECT id, name FROM users WHERE is_active = 1 ORDER BY name ASC`
     );
     res.json(users);
   } catch (err) {

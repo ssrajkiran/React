@@ -218,7 +218,7 @@ router.get("/employee-summary", auth, async (req, res) => {
           WHERE DATE(h.date) = DATE(ph.date) AND h.has_compensation = 0)
         AND NOT EXISTS (
           SELECT 1 FROM holidays h
-          WHERE DATE(h.replacement_date) = DATE(ph.date)), 0)
+          WHERE DATE(h.replacement_date) = DATE(ph.date))), 0)
     - COALESCE((SELECT SUM(l.days) FROM leaves l
         WHERE l.user_id = u.id AND l.status = 'approved'
         AND l.type = 'leave'
@@ -236,7 +236,7 @@ CROSS JOIN (
     CAST(? AS DATE) AS fy_end,
     GREATEST(TIMESTAMPDIFF(MONTH, CAST(? AS DATE), LEAST(CAST(? AS DATE), CURDATE())) + 1, 0) AS months_elapsed
 ) m
-WHERE u.role = 'employee'
+WHERE u.role = 'employee' AND u.is_active = 1
 ORDER BY u.name ASC
     `, [from, to, from, to]);
     res.json(rows);
@@ -266,7 +266,7 @@ router.get("/permission-remaining", auth, (req, res) => {
 // ================= FETCH ALL EMPLOYEES =================
 router.get("/admin_userspanel", auth, (req, res) => {
   if (req.user.role !== "admin") return res.status(403).json({ error: "Admin only" });
-  const query = `SELECT id, name, email, role, created_at FROM users ORDER BY name ASC`;
+  const query = `SELECT id, name, email, role, created_at FROM users WHERE is_active = 1 ORDER BY name ASC`;
   db.query(query, (err, result) => {
     if (err) return res.status(500).json({ error: err.message });
     res.json(result);
@@ -770,7 +770,7 @@ router.get("/alladmin", auth, (req, res) => {
 // ================= Admin: Get all users =================
 router.get("/users", auth, (req, res) => {
   if (req.user.role !== "admin") return res.status(403).json({ error: "Admin only" });
-  db.query(`SELECT id, name, email, role, created_at FROM users ORDER BY name ASC`, (err, result) => {
+  db.query(`SELECT id, name, email, role, created_at FROM users WHERE is_active = 1 ORDER BY name ASC`, (err, result) => {
     if (err) return res.status(500).json({ error: err.message });
     res.json(result);
   });

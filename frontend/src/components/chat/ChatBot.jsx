@@ -34,7 +34,7 @@ export default function ChatBot() {
     const initialGreeting = {
       id: "msg-welcome",
       sender: "bot",
-      text: `Hello **${userName}**! 👋 I am your **Voltech AI Assistant**.\n\nI can help you with anything across the system:\n- 🕒 **Timesheet & Hours** (logging work, meeting entries, daily targets)\n- 🏖️ **Attendance & Leaves** (policies, leave types, applying, status)\n- 📅 **Holidays** (upcoming company & national holidays)\n- 📋 **Modules & Tasks** (tracking tasks & statuses)\n- ⚙️ **Personalization** (switching themes, accents, and fonts)\n${role === "admin" ? "- 👥 **Admin Operations** (users, roles, approving leaves)\n" : ""}\nHow may I help you today?`,
+      text: `Hello **${userName}**! 👋 I am your **VTTS AI Assistant**.\n\nI can help you with anything across the system:\n- 🕒 **Timesheet & Hours** (logging work, meeting entries, daily targets)\n- 🏖️ **Attendance & Leaves** (policies, leave types, applying, status)\n- 📅 **Holidays** (upcoming company & national holidays)\n- 📋 **Modules & Tasks** (tracking tasks & statuses)\n- ⚙️ **Personalization** (switching themes, accents, and fonts)\n${role === "admin" ? "- 👥 **Admin Operations** (users, roles, approving leaves)\n" : ""}\nHow may I help you today?`,
       quickLinks: [
         { label: "Timesheet", path: role === "admin" ? "/admin/timesheet" : "/employee/timesheet", icon: "bi-clock-history" },
         { label: "Attendance", path: role === "admin" ? "/admin/leaves" : "/employee/leaves", icon: "bi-calendar-check" },
@@ -326,7 +326,7 @@ export default function ChatBot() {
             setIsOpen(true);
             setIsMinimized(false);
           }}
-          title="Chat with Voltech AI Assistant (Alt + C)"
+          title="Chat with VTTS AI Assistant (Alt + C)"
           aria-label="Open AI Assistant"
         >
           <div className="chatbot-fab-icon-wrap">
@@ -342,7 +342,7 @@ export default function ChatBot() {
       {isOpen && (
         <aside
           className={`chatbot-window ${isMinimized ? "is-minimized" : ""}`}
-          aria-label="Voltech AI Assistant Chat"
+          aria-label="VTTS AI Assistant Chat"
         >
           {/* Header */}
           <div className="chatbot-header">
@@ -352,7 +352,7 @@ export default function ChatBot() {
                 <span className="chatbot-status-beacon"></span>
               </div>
               <div className="chatbot-header-text">
-                <div className="chatbot-title">Voltech AI Assistant</div>
+                <div className="chatbot-title">VTTS AI Assistant</div>
                 <div className="chatbot-subtitle">Online • Overall Support</div>
               </div>
             </div>

@@ -296,7 +296,7 @@ export default function Settings() {
                   VP
                 </div>
                 <div>
-                  <strong>Voltech User</strong>
+                  <strong>VTTS User</strong>
                   <small>Sample card · {theme === "dark" ? "Dark" : "Light"} mode ·{" "}
                     {sidebar ? sidebar.charAt(0).toUpperCase() + sidebar.slice(1) : "White"} sidebar ·{" "}
                     {accentLabel} accent</small>

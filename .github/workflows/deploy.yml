@@ -32,6 +32,11 @@ jobs:
           cd /var/www/html/React/backend
           npm install
 
+      - name: Run Database Migrations
+        run: |
+          cd /var/www/html/React/backend
+          npm run migrate
+
       - name: Reload PM2
         run: |
           cd /var/www/html/React/backend

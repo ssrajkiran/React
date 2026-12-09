@@ -52,6 +52,10 @@ app.use("/api/roles", require("./routes/roles"));
 
 app.use("/api/crud", require("./routes/crud"));
 
+app.use("/api/companies", require("./routes/companies"));
+
+app.use("/api/projects", require("./routes/projects"));
+
 app.use("/api/intercom", require("./routes/intercom"));
 
 app.use("/api/notifications", require("./routes/notifications"));
@@ -61,6 +65,11 @@ app.use("/api/chatbot", require("./routes/chatbot"));
 // Schema migration: timesheet.project_id + cleanup of legacy freezed module rows
 require("./utils/freezedModules").runFreezedMigrations((err) => {
   if (err) console.error("Freezed modules migration failed:", err.message || err);
+});
+
+// Schema migration: companies table + projects.company_id + menu permissions
+require("./utils/companyProject").runCompanyProjectMigrations().catch((err) => {
+  console.error("Company/project migration failed:", err.message || err);
 });
 
 // Daily 8:00 AM email: everyone on approved leave today

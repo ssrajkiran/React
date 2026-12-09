@@ -164,7 +164,7 @@ router.get("/permissions", verifyToken, (req, res) => {
           "attendance", "attendance_report", "report",
         "task", "task_report",
         "timesheet", "ai_summary",
-        "users", "holidays", "roles", "todo", "profile"
+        "users", "holidays", "roles", "todo", "profile", "company", "projects"
       ];
       const permMap = {};
       (dbPermissions || []).forEach((p) => { permMap[p.menu_key] = p; });
@@ -190,7 +190,7 @@ router.get("/permissions", verifyToken, (req, res) => {
 router.get("/birthdays/today", verifyToken, (req, res) => {
   db.query(
     `SELECT id, name FROM users
-     WHERE dob IS NOT NULL AND (
+     WHERE is_active = 1 AND dob IS NOT NULL AND (
        (MONTH(dob) = MONTH(CURDATE()) AND DAY(dob) = DAY(CURDATE()))
        OR (
          MONTH(dob) = 2 AND DAY(dob) = 29
@@ -259,6 +259,9 @@ router.post("/login", (req, res) => {
 
     const valid = bcrypt.compareSync(password, result[0].password);
     if (!valid) return res.sendStatus(401);
+    if (result[0].is_active === 0) {
+      return res.status(403).json({ message: "Your account is inactive. Please contact Admin." });
+    }
 
     sessions.cleanupExpired(db);
     sessions.revokeToken(db, prevToken, () => {
@@ -281,7 +284,7 @@ router.post("/login", (req, res) => {
         "attendance", "attendance_report", "report",
           "task", "task_report",
            "timesheet", "ai_summary",
-           "users", "holidays", "roles", "todo", "profile"
+           "users", "holidays", "roles", "todo", "profile", "company", "projects"
         ];
         const permMap = {};
         (dbPermissions || []).forEach((p) => { permMap[p.menu_key] = p; });
@@ -373,7 +376,7 @@ router.get("/users", verifyToken, (req, res) => {
   }
 
   db.query(
-    "SELECT id, name, email, role, DATE_FORMAT(dob, '%Y-%m-%d') AS dob FROM users ORDER BY created_at DESC, id DESC",
+    "SELECT id, name, email, role, DATE_FORMAT(dob, '%Y-%m-%d') AS dob FROM users WHERE is_active = 1 ORDER BY created_at DESC, id DESC",
     (err, result) => {
       if (err) {
         return res.status(500).json({ message: "Database query failed" });
