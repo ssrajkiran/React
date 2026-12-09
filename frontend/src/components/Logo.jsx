@@ -1,7 +1,9 @@
+import logo from "../assets/logo.png";
+
 export default function Logo({ size = 34, className = "" }) {
   return (
     <img
-      src="/logo.png"
+      src={logo}
       alt="VTTS Logo"
       width={size}
       height={size}

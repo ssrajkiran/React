@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Logo from "../../components/Logo";
 import axios from "axios";
 import { toast } from "react-toastify";
+import logo2 from "../../assets/logo2.png";
 
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
@@ -566,7 +567,7 @@ export default function Login() {
         <div className="vt-right">
           <div className="vt-login-wrap">
             <div className="vt-login-head">
-              <img src="/logo2.png" alt="VTTS Logo" className="vt-login-logo-img" />
+              <img src={logo2} alt="VTTS Logo" className="vt-login-logo-img" />
               <h3 className="vt-login-title">Welcome back</h3>
               <p className="vt-login-sub">Sign in to your corporate workspace</p>
             </div>
