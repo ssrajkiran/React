@@ -75,7 +75,10 @@ JOIN (
   GROUP BY LOWER(TRIM(project_name))
 ) k ON LOWER(TRIM(p.project_name)) = k.norm_name
 WHERE p.id <> k.keep_id
-  AND p.id NOT IN (SELECT old_id FROM _project_dedup_map);
+  AND NOT EXISTS (
+    SELECT 1 FROM _similar_project_merges m
+    WHERE LOWER(TRIM(p.project_name)) COLLATE utf8mb4_general_ci = LOWER(m.dup_name) COLLATE utf8mb4_general_ci
+  );
 
 UPDATE task t
 JOIN _project_dedup_map m ON t.project_id = m.old_id
