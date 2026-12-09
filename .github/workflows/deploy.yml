@@ -16,8 +16,13 @@ jobs:
       - name: Pull latest code
         run: |
           cd /var/www/html/React
+          sudo -n chown -R "$(id -un):$(id -gn)" /var/www/html/React 2>/dev/null || true
           git fetch origin main
-          git reset --hard origin/main
+          if ! git reset --hard origin/main; then
+            echo "Permission error on /var/www/html/React. Run this on the server:"
+            echo "  sudo chown -R $(id -un):$(id -gn) /var/www/html/React"
+            exit 1
+          fi
 
       # ---------- FRONTEND ----------
       - name: Build Frontend
