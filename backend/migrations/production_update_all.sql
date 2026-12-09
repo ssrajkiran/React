@@ -43,7 +43,7 @@ WHERE rp.menu_key = 'task' AND rp.can_view = 1;
 CREATE TEMPORARY TABLE IF NOT EXISTS _similar_project_merges (
   keep_name VARCHAR(255) NOT NULL,
   dup_name VARCHAR(255) NOT NULL
-);
+) COLLATE=utf8mb4_general_ci;
 TRUNCATE TABLE _similar_project_merges;
 INSERT INTO _similar_project_merges (keep_name, dup_name) VALUES
   ('Core VMCL', 'Core -VMCl'),
@@ -61,8 +61,8 @@ TRUNCATE TABLE _project_dedup_map;
 INSERT INTO _project_dedup_map (old_id, new_id)
 SELECT d.id AS old_id, k.id AS new_id
 FROM _similar_project_merges m
-JOIN projects k ON LOWER(TRIM(k.project_name)) = LOWER(m.keep_name)
-JOIN projects d ON LOWER(TRIM(d.project_name)) = LOWER(m.dup_name)
+JOIN projects k ON LOWER(TRIM(k.project_name)) COLLATE utf8mb4_general_ci = LOWER(m.keep_name) COLLATE utf8mb4_general_ci
+JOIN projects d ON LOWER(TRIM(d.project_name)) COLLATE utf8mb4_general_ci = LOWER(m.dup_name) COLLATE utf8mb4_general_ci
 WHERE d.id <> k.id;
 
 -- Exact case-insensitive / whitespace duplicate projects
