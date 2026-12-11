@@ -2,14 +2,28 @@ import { Link, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import api from "../../api";
 
+function readStoredPermissionsMap() {
+  try {
+    const stored = localStorage.getItem("permissions");
+    if (!stored) return {};
+    const arr = JSON.parse(stored);
+    if (!Array.isArray(arr)) return {};
+    const map = {};
+    arr.forEach((p) => { map[p.menu_key] = p; });
+    return map;
+  } catch {
+    return {};
+  }
+}
+
 export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse }) {
   const { pathname }          = useLocation();
   const [role, setRole]       = useState("employee");
-  const [permissions, setPermissions] = useState({});
+  const [permissions, setPermissions] = useState(readStoredPermissionsMap);
   const [userName, setUserName]       = useState("User");
   const [userInitials, setUserInitials] = useState("U");
   const [openAttendance, setOpenAttendance] = useState(false);
-  const [openProject, setOpenProject]       = useState(false);
+  const [openModules, setOpenModules]       = useState(false);
   const [openTimesheet, setOpenTimesheet]   = useState(false);
   const [openSetup, setOpenSetup]           = useState(false);
 
@@ -33,16 +47,10 @@ export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse
       }
     }
 
-    // Load permissions from localStorage first (fast)
-    try {
-      const stored = localStorage.getItem("permissions");
-      if (stored) {
-        const arr = JSON.parse(stored);
-        const map = {};
-        arr.forEach((p) => { map[p.menu_key] = p; });
-        setPermissions(map);
-      }
-    } catch { /* ignore malformed stored permissions */ }
+    setPermissions(readStoredPermissionsMap());
+
+    const syncFromStorage = () => setPermissions(readStoredPermissionsMap());
+    window.addEventListener("permissionsUpdated", syncFromStorage);
 
     // Then fetch fresh permissions from API (always, on every navigation)
     const fetchPermissions = async () => {
@@ -59,6 +67,8 @@ export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse
       }
     };
     fetchPermissions();
+
+    return () => window.removeEventListener("permissionsUpdated", syncFromStorage);
   }, [pathname]);
 
   const can = (menuKey) => {
@@ -71,9 +81,8 @@ export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse
         pathname.includes("report/attendance") ||
         pathname === "/employee/report"
     );
-    setOpenProject(
-      pathname.startsWith("/projects") ||
-        pathname.includes("/tasks") ||
+    setOpenModules(
+      pathname.includes("/tasks") ||
         pathname.includes("/tasks/report")
     );
     setOpenTimesheet(
@@ -151,40 +160,44 @@ export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse
         <div className="sidebar-pill-divider" />
 
         {/* Overview */}
-        <div className="sidebar-section">
-          {!isCollapsed && <div className="sidebar-section-label">Overview</div>}
-          <Link
-            to={dashPath}
-            title="Dashboard"
-            className={`menu-item ${isActive(dashPath, true) && !pathname.includes("leave-dashboard") && !pathname.includes("timesheet-dashboard") ? "active" : ""}`}
-            onClick={handleNavClick}
-          >
-            <i className="bi bi-speedometer2 menu-icon"></i>
-            {!isCollapsed && <span>Dashboard</span>}
-          </Link>
-          {can("leave_dashboard") && (
-            <Link
-              to={role === "admin" ? "/admin/leave-dashboard" : "/employee/leave-dashboard"}
-              title="Leave Dashboard"
-              className={`menu-item ${isActive(role === "admin" ? "/admin/leave-dashboard" : "/employee/leave-dashboard", true) ? "active" : ""}`}
-              onClick={handleNavClick}
-            >
-              <i className="bi bi-calendar2-check menu-icon"></i>
-              {!isCollapsed && <span>Leave Dashboard</span>}
-            </Link>
-          )}
-          {can("timesheet_dashboard") && (
-            <Link
-              to={role === "admin" ? "/admin/timesheet-dashboard" : "/employee/timesheet-dashboard"}
-              title="Timesheet Dashboard"
-              className={`menu-item ${isActive(role === "admin" ? "/admin/timesheet-dashboard" : "/employee/timesheet-dashboard", true) ? "active" : ""}`}
-              onClick={handleNavClick}
-            >
-              <i className="bi bi-clock-history menu-icon"></i>
-              {!isCollapsed && <span>Timesheet Dashboard</span>}
-            </Link>
-          )}
-        </div>
+        {(can("dashboard") || can("leave_dashboard") || can("timesheet_dashboard")) && (
+          <div className="sidebar-section">
+            {!isCollapsed && <div className="sidebar-section-label">Overview</div>}
+            {can("dashboard") && (
+              <Link
+                to={dashPath}
+                title="Dashboard"
+                className={`menu-item ${isActive(dashPath, true) && !pathname.includes("leave-dashboard") && !pathname.includes("timesheet-dashboard") ? "active" : ""}`}
+                onClick={handleNavClick}
+              >
+                <i className="bi bi-speedometer2 menu-icon"></i>
+                {!isCollapsed && <span>Dashboard</span>}
+              </Link>
+            )}
+            {can("leave_dashboard") && (
+              <Link
+                to={role === "admin" ? "/admin/leave-dashboard" : "/employee/leave-dashboard"}
+                title="Leave Dashboard"
+                className={`menu-item ${isActive(role === "admin" ? "/admin/leave-dashboard" : "/employee/leave-dashboard", true) ? "active" : ""}`}
+                onClick={handleNavClick}
+              >
+                <i className="bi bi-calendar2-check menu-icon"></i>
+                {!isCollapsed && <span>Leave Dashboard</span>}
+              </Link>
+            )}
+            {can("timesheet_dashboard") && (
+              <Link
+                to={role === "admin" ? "/admin/timesheet-dashboard" : "/employee/timesheet-dashboard"}
+                title="Timesheet Dashboard"
+                className={`menu-item ${isActive(role === "admin" ? "/admin/timesheet-dashboard" : "/employee/timesheet-dashboard", true) ? "active" : ""}`}
+                onClick={handleNavClick}
+              >
+                <i className="bi bi-clock-history menu-icon"></i>
+                {!isCollapsed && <span>Timesheet Dashboard</span>}
+              </Link>
+            )}
+          </div>
+        )}
 
         {/* Management */}
         <div className="sidebar-section" style={{ marginTop: 6 }}>
@@ -195,7 +208,7 @@ export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse
           )}
 
           {/* Attendance */}
-          {can("attendance") && (
+          {(can("attendance") || can("attendance_report")) && (
             <>
               <div
                 className={`menu-item ${openAttendance ? "open" : ""}`}
@@ -219,20 +232,22 @@ export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse
               </div>
               {!isCollapsed && (
                 <div className={`submenu ${openAttendance ? "open" : ""}`}>
-                  <Link
-                    to={role === "admin" ? "/admin/leaves" : "/employee/leaves"}
-                    className={`submenu-item ${
-                      isActive(
-                        role === "admin" ? "/admin/leaves" : "/employee/leaves",
-                        true
-                      )
-                        ? "active"
-                        : ""
-                    }`}
-                    onClick={handleNavClick}
-                  >
-                    Attendance Form
-                  </Link>
+                  {can("attendance") && (
+                    <Link
+                      to={role === "admin" ? "/admin/leaves" : "/employee/leaves"}
+                      className={`submenu-item ${
+                        isActive(
+                          role === "admin" ? "/admin/leaves" : "/employee/leaves",
+                          true
+                        )
+                          ? "active"
+                          : ""
+                      }`}
+                      onClick={handleNavClick}
+                    >
+                      Attendance Form
+                    </Link>
+                  )}
                   {can("attendance_report") && (
                     <Link
                       to="/employee/report"
@@ -247,40 +262,44 @@ export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse
             </>
           )}
 
-          {/* Projects & Modules (single menu, Project List -> Module List -> Report) */}
-          {(can("projects") || can("task") || can("task_report")) && (
+          {/* Projects (independent of Modules/Tasks) */}
+          {can("projects") && (
+            <Link
+              to="/projects"
+              title="Projects"
+              className={`menu-item ${isActive("/projects") || isActive("/admin/projects/") ? "active" : ""}`}
+              onClick={handleNavClick}
+            >
+              <i className="bi bi-folder2-open menu-icon"></i>
+              {!isCollapsed && <span>Projects</span>}
+            </Link>
+          )}
+
+          {/* Modules (Task Form & Task Report) */}
+          {(can("task") || can("task_report")) && (
             <>
               <div
-                className={`menu-item ${openProject ? "open" : ""}`}
-                title="Projects"
-                onClick={() => handleSubmenuToggle(setOpenProject, openProject)}
+                className={`menu-item ${openModules ? "open" : ""}`}
+                title="Modules"
+                onClick={() => handleSubmenuToggle(setOpenModules, openModules)}
               >
-                <i className="bi bi-folder2-open menu-icon"></i>
+                <i className="bi bi-list-task menu-icon"></i>
                 {!isCollapsed && (
                   <>
-                    <span>Projects</span>
+                    <span>Modules</span>
                     <i
                       className="bi bi-chevron-right ms-auto"
                       style={{
                         fontSize: 11,
                         transition: "transform 0.2s",
-                        transform: openProject ? "rotate(90deg)" : "rotate(0deg)",
+                        transform: openModules ? "rotate(90deg)" : "rotate(0deg)",
                       }}
                     ></i>
                   </>
                 )}
               </div>
               {!isCollapsed && (
-                <div className={`submenu ${openProject ? "open" : ""}`}>
-                  {can("projects") && (
-                    <Link
-                      to="/projects"
-                      className={`submenu-item ${isActive("/projects", true) ? "active" : ""}`}
-                      onClick={handleNavClick}
-                    >
-                      Project List
-                    </Link>
-                  )}
+                <div className={`submenu ${openModules ? "open" : ""}`}>
                   {can("task") && (
                     <Link
                       to="/tasks"
@@ -309,7 +328,7 @@ export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse
           )}
 
           {/* Timesheet */}
-          {can("timesheet") && (
+          {(can("timesheet") || can("ai_summary")) && (
             <>
               <div
                 className={`menu-item ${openTimesheet ? "open" : ""}`}
@@ -333,20 +352,22 @@ export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse
               </div>
               {!isCollapsed && (
                 <div className={`submenu ${openTimesheet ? "open" : ""}`}>
-                  <Link
-                    to={role === "admin" ? "/admin/timesheet" : "/employee/timesheet"}
-                    className={`submenu-item ${
-                      isActive(
-                        role === "admin" ? "/admin/timesheet" : "/employee/timesheet",
-                        true
-                      )
-                        ? "active"
-                        : ""
-                    }`}
-                    onClick={handleNavClick}
-                  >
-                    Timesheet Form
-                  </Link>
+                  {can("timesheet") && (
+                    <Link
+                      to={role === "admin" ? "/admin/timesheet" : "/employee/timesheet"}
+                      className={`submenu-item ${
+                        isActive(
+                          role === "admin" ? "/admin/timesheet" : "/employee/timesheet",
+                          true
+                        )
+                          ? "active"
+                          : ""
+                      }`}
+                      onClick={handleNavClick}
+                    >
+                      Timesheet Form
+                    </Link>
+                  )}
                   {can("ai_summary") && (
                     <Link
                       to="/admin/ai-summary"

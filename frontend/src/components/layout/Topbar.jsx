@@ -15,13 +15,18 @@ const PAGE_TITLES = {
   "/employee/report": "Attendance Report",
   "/tasks": "Modules",
   "/tasks/report": "Module Report",
+  "/projects": "Projects",
+  "/admin/projects": "Project Details",
+  "/setup/companies": "Company",
   "/admin/timesheet": "Timesheet",
   "/employee/timesheet": "Timesheet",
   "/admin/ai-summary": "Timesheet Report",
   "/reports": "Report",
   "/employee/userslist": "Users",
+  "/admin/users/create": "Create User",
   "/holidays": "Holidays",
   "/admin/roles": "Roles",
+  "/intercom": "Intercom",
   "/profile": "My Profile",
   "/settings": "Personalization",
 };
@@ -168,6 +173,19 @@ export default function Topbar({
   const pageTitle = getPageTitle(pathname);
   const avatarGradient = getAvatarColor(userName);
 
+  const canMenu = (menuKey) => {
+    try {
+      const stored = localStorage.getItem("permissions");
+      if (!stored) return true;
+      const arr = JSON.parse(stored);
+      if (!Array.isArray(arr) || !arr.length) return true;
+      const found = arr.find((p) => p.menu_key === menuKey);
+      return found ? !!found.can_view : false;
+    } catch {
+      return true;
+    }
+  };
+
   return (
     <header className={`app-topbar ${isScrolled ? "is-scrolled" : ""}`}>
       {/* Left side: Collapse toggle + Status & Page Pills */}
@@ -306,28 +324,32 @@ export default function Topbar({
               </div>
             </li>
             <li><hr className="dropdown-divider" /></li>
-            <li>
-              <button
-                className="dropdown-item"
-                onClick={() => navigate("/profile")}
-              >
-                <span className="dropdown-icon-wrap" style={{ background: "var(--primary-soft)", color: "var(--primary)" }}>
-                  <i className="bi bi-person"></i>
-                </span>
-                My Profile
-              </button>
-            </li>
-            <li>
-              <button
-                className="dropdown-item"
-                onClick={() => navigate("/todo")}
-              >
-                <span className="dropdown-icon-wrap" style={{ background: "var(--success-soft)", color: "var(--success)" }}>
-                  <i className="bi bi-check2-square"></i>
-                </span>
-                My Todo
-              </button>
-            </li>
+            {canMenu("profile") && (
+              <li>
+                <button
+                  className="dropdown-item"
+                  onClick={() => navigate("/profile")}
+                >
+                  <span className="dropdown-icon-wrap" style={{ background: "var(--primary-soft)", color: "var(--primary)" }}>
+                    <i className="bi bi-person"></i>
+                  </span>
+                  My Profile
+                </button>
+              </li>
+            )}
+            {canMenu("todo") && (
+              <li>
+                <button
+                  className="dropdown-item"
+                  onClick={() => navigate("/todo")}
+                >
+                  <span className="dropdown-icon-wrap" style={{ background: "var(--success-soft)", color: "var(--success)" }}>
+                    <i className="bi bi-check2-square"></i>
+                  </span>
+                  My Todo
+                </button>
+              </li>
+            )}
             <li>
               <button
                 className="dropdown-item"

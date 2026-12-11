@@ -27,17 +27,12 @@ PREPARE stmt FROM @sql_company_id;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
 
--- 3. Seed role_permissions for company & projects
+-- 3. Seed role_permissions for company & projects (admin only)
 INSERT IGNORE INTO role_permissions (role_id, menu_key, can_view, can_create, can_edit, can_delete)
 SELECT r.id, k.menu_key, 1, 1, 1, 1
 FROM roles r
 JOIN (SELECT 'company' AS menu_key UNION SELECT 'projects') k
 WHERE r.name = 'admin';
-
-INSERT IGNORE INTO role_permissions (role_id, menu_key, can_view, can_create, can_edit, can_delete)
-SELECT rp.role_id, 'projects', 1, 0, 0, 0
-FROM role_permissions rp
-WHERE rp.menu_key = 'task' AND rp.can_view = 1;
 
 -- 4. Merge known similar-word duplicate projects (if present)
 CREATE TEMPORARY TABLE IF NOT EXISTS _similar_project_merges (

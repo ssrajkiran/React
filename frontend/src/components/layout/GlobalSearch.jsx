@@ -36,10 +36,23 @@ export default function GlobalSearch({ onClose }) {
   const [active, setActive] = useState(0);
   const inputRef = useRef(null);
   const role = useMemo(() => getRoleFromToken(), []);
+  const permissionsMap = useMemo(() => {
+    try {
+      const stored = localStorage.getItem("permissions");
+      if (!stored) return null;
+      const arr = JSON.parse(stored);
+      if (!Array.isArray(arr) || !arr.length) return null;
+      const map = {};
+      arr.forEach((p) => { map[p.menu_key] = p; });
+      return map;
+    } catch {
+      return null;
+    }
+  }, []);
 
   const results = useMemo(
-    () => filterSearchItems(SEARCH_ITEMS, query, role),
-    [query, role]
+    () => filterSearchItems(SEARCH_ITEMS, query, role, permissionsMap),
+    [query, role, permissionsMap]
   );
 
   useEffect(() => {

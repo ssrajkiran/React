@@ -4,23 +4,23 @@ import api from "../../api";
 import { Link } from "react-router-dom";
 
 const MENU_ITEMS = [
-  { key: "dashboard",         label: "Dashboard" },
-  { key: "leave_dashboard",   label: "Leave Dashboard" },
+  { key: "dashboard",           label: "Dashboard" },
+  { key: "leave_dashboard",     label: "Leave Dashboard" },
   { key: "timesheet_dashboard", label: "Timesheet Dashboard" },
-  { key: "attendance",        label: "Attendance Form" },
-  { key: "attendance_report", label: "Attendance Report" },
-  { key: "task",              label: "Task Form" },
-  { key: "task_report",       label: "Task Report" },
-  { key: "projects",          label: "Projects (Project List)" },
-  { key: "report",            label: "Project & Module Report" },
-  { key: "timesheet",         label: "Timesheet Form" },
-  { key: "ai_summary",        label: "Timesheet Report" },
-  { key: "users",             label: "Users" },
-  { key: "company",           label: "Company" },
-  { key: "holidays",          label: "Holidays" },
-  { key: "roles",             label: "Roles" },
-  { key: "todo",              label: "Todo" },
-  { key: "profile",           label: "Profile" },
+  { key: "attendance",          label: "Attendance Form" },
+  { key: "attendance_report",   label: "Attendance Report" },
+  { key: "projects",            label: "Projects" },
+  { key: "task",                label: "Modules (Module List)" },
+  { key: "task_report",         label: "Module Report" },
+  { key: "report",              label: "Project & Module Report" },
+  { key: "timesheet",           label: "Timesheet Form" },
+  { key: "ai_summary",          label: "Timesheet Report" },
+  { key: "users",               label: "Users" },
+  { key: "company",             label: "Company" },
+  { key: "holidays",            label: "Holidays" },
+  { key: "roles",               label: "Roles" },
+  { key: "todo",                label: "Todo" },
+  { key: "profile",             label: "Profile" },
 ];
 
 const DEFAULT_ROLES = ["admin", "employee"];
@@ -133,11 +133,11 @@ export default function Roles() {
         if (token) {
           const payload = JSON.parse(atob(token.split(".")[1]));
           const currentRole = payload.role;
-          // Refresh if editing own role OR if editing admin role while being admin
-          if (id && (name === currentRole || currentRole === "admin")) {
+          if (id && String(name || "").toLowerCase() === String(currentRole || "").toLowerCase()) {
             const res = await api.get("/auth/permissions");
             if (Array.isArray(res.data)) {
               localStorage.setItem("permissions", JSON.stringify(res.data));
+              window.dispatchEvent(new Event("permissionsUpdated"));
             }
           }
         }
@@ -157,9 +157,17 @@ export default function Roles() {
   const handlePermChange = (menuKey, field) => {
     setSelectedRole((prev) => ({
       ...prev,
-      permissions: prev.permissions.map((p) =>
-        p.menu_key === menuKey ? { ...p, [field]: !p[field] } : p
-      ),
+      permissions: prev.permissions.map((p) => {
+        if (p.menu_key !== menuKey) return p;
+        const nextVal = !p[field];
+        if (field === "can_view" && !nextVal) {
+          return { ...p, can_view: false, can_create: false, can_edit: false, can_delete: false };
+        }
+        if (field !== "can_view" && nextVal) {
+          return { ...p, [field]: true, can_view: true };
+        }
+        return { ...p, [field]: nextVal };
+      }),
     }));
   };
 

@@ -91,8 +91,8 @@ async function runCompanyProjectMigrations() {
     console.log("Migration: added projects.company_id column");
   }
 
-  // Give the admin role full access to the new menus, and give view access to
-  // "projects" for any role that already has "task" view access (existing rows untouched).
+  // Give the admin role full access to the new menus (other roles must be
+  // granted "company" or "projects" explicitly via Roles & Permissions).
   try {
     await q(
       `INSERT IGNORE INTO role_permissions (role_id, menu_key, can_view, can_create, can_edit, can_delete)
@@ -100,12 +100,6 @@ async function runCompanyProjectMigrations() {
        FROM roles r
        JOIN (SELECT 'company' AS menu_key UNION SELECT 'projects') k
        WHERE r.name = 'admin'`
-    );
-    await q(
-      `INSERT IGNORE INTO role_permissions (role_id, menu_key, can_view, can_create, can_edit, can_delete)
-       SELECT rp.role_id, 'projects', 1, 0, 0, 0
-       FROM role_permissions rp
-       WHERE rp.menu_key = 'task' AND rp.can_view = 1`
     );
   } catch (e) {
     console.error("Company/project permission seed failed:", e.message || e);
