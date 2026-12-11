@@ -8,6 +8,45 @@ require("dotenv").config();
 
 const nodemailer = require("nodemailer");
 
+// ================= Shared: Normalize Date of Birth =================
+function normalizeDob(value) {
+  if (value === null || value === undefined) return null;
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return null;
+    const y = value.getFullYear();
+    const m = String(value.getMonth() + 1).padStart(2, "0");
+    const d = String(value.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  const str = String(value).trim();
+  if (!str) return null;
+
+  let year, month, day;
+  const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T|\s)/);
+  if (isoMatch) {
+    [, year, month, day] = isoMatch;
+  } else {
+    const dmyMatch = str.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
+    if (!dmyMatch) return null;
+    [, day, month, year] = dmyMatch;
+  }
+
+  const yNum = Number(year);
+  const mNum = Number(month);
+  const dNum = Number(day);
+  const check = new Date(Date.UTC(yNum, mNum - 1, dNum));
+  if (
+    check.getUTCFullYear() !== yNum ||
+    check.getUTCMonth() !== mNum - 1 ||
+    check.getUTCDate() !== dNum
+  ) {
+    return null;
+  }
+
+  return `${year}-${month}-${day}`;
+}
+
 // ================= Shared: Create Transporter =================
 function createTransporter() {
   return nodemailer.createTransport({
@@ -209,11 +248,21 @@ router.get("/birthdays/today", verifyToken, (req, res) => {
 });
 
 router.put("/profile", verifyToken, (req, res) => {
-  const { name, email } = req.body;
+  const { name, email, dob } = req.body;
+
+  const updates = ["name=?", "email=?"];
+  const params = [name, email];
+
+  if (dob !== undefined) {
+    updates.push("dob=?");
+    params.push(normalizeDob(dob));
+  }
+
+  params.push(req.user.id);
 
   db.query(
-    "UPDATE users SET name=?, email=? WHERE id=?",
-    [name, email, req.user.id],
+    `UPDATE users SET ${updates.join(", ")} WHERE id=?`,
+    params,
     (err) => {
       if (err) return res.sendStatus(500);
       res.json({ message: "Profile updated successfully" });
