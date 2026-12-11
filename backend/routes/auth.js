@@ -376,37 +376,52 @@ router.post("/logout", (req, res) => {
 =============================== */
 router.post("/register", (req, res) => {
   const { name, email, password, role, dob } = req.body;
-  const hash = bcrypt.hashSync(password, 10);
+  const cleanName = typeof name === "string" ? name.trim() : "";
+  const cleanEmail = typeof email === "string" ? email.trim() : "";
+  const cleanPassword = typeof password === "string" ? password : "";
+
+  if (!cleanName || !cleanEmail || !cleanPassword) {
+    return res.status(400).json({ message: "Name, email, and password are required" });
+  }
+
+  const hash = bcrypt.hashSync(cleanPassword, 10);
   const dobValue = normalizeDob(dob);
+  const roleValue = typeof role === "string" && role.trim() ? role.trim() : "employee";
 
   db.query(
     "INSERT INTO users(name,email,password,plain_password,role,dob) VALUES(?,?,?,?,?,?)",
-    [name, email, hash, password, role, dobValue],
+    [cleanName, cleanEmail, hash, cleanPassword, roleValue, dobValue],
     async (err) => {
-      if (err) return res.status(500).json({ message: "User already exists" });
+      if (err) {
+        if (err.code === "ER_DUP_ENTRY" || err.errno === 1062) {
+          return res.status(409).json({ message: "User already exists" });
+        }
+        console.error("Register user error:", err.code, err.sqlMessage || err.message);
+        return res.status(500).json({ message: err.sqlMessage || "Failed to create user" });
+      }
 
       // Send welcome email (non-blocking — won't fail registration if mail errors)
       try {
         await createTransporter().sendMail({
           from: process.env.EMAIL_USER,
-          to: email,
+          to: cleanEmail,
           subject: "Welcome to ERP — Your account is ready",
           html: buildEmailHtml({
-            recipientName: name,
+            recipientName: cleanName,
             title: "Welcome aboard!",
             statusLabel: "Active",
             statusColor: "#065f46",
             statusBg: "#d1fae5",
             footerNote: "your account has been created successfully. Here are your login credentials — please keep them safe.",
             rows: [
-              { label: "Full Name", value: name },
-              { label: "Email",     value: email },
-              { label: "Password",  value: password },
-              { label: "Role",      value: role || "employee" },
+              { label: "Full Name", value: cleanName },
+              { label: "Email",     value: cleanEmail },
+              { label: "Password",  value: cleanPassword },
+              { label: "Role",      value: roleValue },
             ],
           }),
         });
-        console.log(`✅ Welcome email sent to ${email}`);
+        console.log(`✅ Welcome email sent to ${cleanEmail}`);
       } catch (mailErr) {
         console.error("❌ Failed to send welcome email:", mailErr.message);
       }
@@ -531,7 +546,13 @@ router.put("/:id", verifyToken, (req, res) => {
   const sql = `UPDATE users SET ${updates.join(", ")} WHERE id=?`;
 
   db.query(sql, params, (err, result) => {
-    if (err) return res.status(500).json({ message: "Failed to update user" });
+    if (err) {
+      if (err.code === "ER_DUP_ENTRY" || err.errno === 1062) {
+        return res.status(409).json({ message: "Email already exists" });
+      }
+      console.error("Update user error:", err.code, err.sqlMessage || err.message);
+      return res.status(500).json({ message: err.sqlMessage || "Failed to update user" });
+    }
 
     if (result.affectedRows === 0) {
       return res.status(404).json({ message: "User not found" });

@@ -123,6 +123,16 @@ async function runCompanyProjectMigrations() {
     await q("UPDATE users SET is_active = 0 WHERE LOWER(TRIM(name)) = 'vimal sr'");
     console.log("Migration: added users.is_active column and marked Vimal SR inactive");
   }
+
+  // Allow custom roles from the roles table (convert users.role from ENUM to VARCHAR if needed)
+  const roleCol = await q(
+    `SELECT DATA_TYPE AS data_type FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'role'`
+  );
+  if (roleCol[0] && String(roleCol[0].data_type).toLowerCase() === "enum") {
+    await q("ALTER TABLE users MODIFY COLUMN role VARCHAR(100) NOT NULL DEFAULT 'employee'");
+    console.log("Migration: converted users.role from ENUM to VARCHAR(100)");
+  }
 }
 
 module.exports = { runCompanyProjectMigrations, normalizeProjectKey };

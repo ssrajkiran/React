@@ -150,3 +150,18 @@ EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
 
 UPDATE users SET is_active = 0 WHERE LOWER(TRIM(name)) = 'vimal sr';
+
+-- 8. Allow custom roles in users.role (convert ENUM to VARCHAR if needed)
+SET @role_type := (
+  SELECT DATA_TYPE FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'role'
+  LIMIT 1
+);
+SET @sql_role := IF(
+  @role_type = 'enum',
+  'ALTER TABLE users MODIFY COLUMN role VARCHAR(100) NOT NULL DEFAULT ''employee''',
+  'SELECT 1'
+);
+PREPARE stmt FROM @sql_role;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
